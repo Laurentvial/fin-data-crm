@@ -42,10 +42,10 @@ export async function htmlToPdfBuffer(html: string): Promise<Buffer> {
       format: "A4",
       printBackground: true,
       margin: {
-        top: "12mm",
-        right: "12mm",
-        bottom: "12mm",
-        left: "12mm",
+        top: "6mm",
+        right: "6mm",
+        bottom: "6mm",
+        left: "6mm",
       },
     });
 
