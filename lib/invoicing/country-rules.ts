@@ -75,7 +75,30 @@ export const COUNTRY_INVOICE_RULES: Record<string, CountryInvoiceRules> = {
     dateFormat: "DD/MM/YYYY",
     currency: "EUR",
   },
+  GB: {
+    countryCode: "GB",
+    vatLabel: "VAT",
+    defaultVatRate: 20,
+    requiredMentions: [
+      "VAT-registered businesses must show a valid VAT registration number where applicable.",
+      "Under UK VAT regulations, this document is a tax invoice when VAT is charged.",
+    ],
+    invoiceNumberFormat: "INV-YYYY-NNNN",
+    dateFormat: "DD/MM/YYYY",
+    currency: "GBP",
+  },
 };
+
+/** Pays proposés pour les modèles de facture globaux (paramètres). */
+export const INVOICE_TEMPLATE_COUNTRY_OPTIONS: { code: string; label: string }[] = [
+  { code: "FR", label: "France" },
+  { code: "BE", label: "Belgique" },
+  { code: "CO", label: "Colombie" },
+  { code: "CH", label: "Suisse" },
+  { code: "PT", label: "Portugal" },
+  { code: "ES", label: "Espagne" },
+  { code: "GB", label: "Royaume-Uni" },
+];
 
 export function getCountryRules(countryCode: string): CountryInvoiceRules {
   const code = countryCode.toUpperCase().slice(0, 2);

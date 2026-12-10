@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice {{invoice.number}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    @media print {
+      body { margin: 0; padding: 0; }
+      .page { page-break-after: avoid; page-break-inside: avoid; }
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      background: #fff;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 14mm 16mm 12mm;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+    .logo-panel {
+      flex-shrink: 0;
+      width: 118px;
+      min-height: 88px;
+      background: #f7f2ea;
+      border: 1px solid #e8dfd2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .logo-panel img {
+      max-width: 100%;
+      max-height: 72px;
+      object-fit: contain;
+    }
+    .logo-fallback {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      color: #4a3f35;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .top-date {
+      text-align: right;
+      padding-top: 4px;
+    }
+    .top-date .label {
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .top-date .value {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2a241e;
+    }
+    .rule {
+      border: none;
+      border-top: 2px solid #8b7355;
+      margin: 0 0 18px 0;
+    }
+    .parties {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 22px;
+    }
+    .party {
+      flex: 1;
+      min-width: 0;
+    }
+    .party-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #2a241e;
+      margin-bottom: 8px;
+    }
+    .party .name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    .party .lines {
+      font-size: 10px;
+      color: #444;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .party .reg {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #444;
+      text-transform: uppercase;
+    }
+    .invoice-no-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    .invoice-no-row .invoice-no {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2a241e;
+    }
+    .invoice-no-row .invoice-no span {
+      font-weight: 400;
+    }
+    table.line-items {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0;
+      font-size: 10px;
+    }
+    table.line-items thead th {
+      background: #f5efe6;
+      padding: 10px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #2a241e;
+      border-bottom: 1px solid #d4c4b0;
+      text-align: left;
+    }
+    table.line-items thead th.col-num {
+      text-align: right;
+      width: 72px;
+    }
+    table.line-items thead th.col-qty {
+      text-align: center;
+      width: 48px;
+    }
+    table.line-items tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e5e5;
+      vertical-align: top;
+      color: #333;
+    }
+    table.line-items tbody tr:last-child td {
+      border-bottom: 2px solid #8b7355;
+    }
+    table.line-items tbody td.col-qty {
+      text-align: center;
+    }
+    table.line-items tbody td.col-num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.line-items tbody td .description {
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 28px;
+      margin-top: 18px;
+    }
+    .totals-area {
+      min-width: 200px;
+      text-align: right;
+    }
+    .totals-area .detail {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .totals-area .total-line {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2a241e;
+    }
+    .totals-area .total-line .amount {
+      margin-left: 12px;
+    }
+    .payment-card {
+      width: 280px;
+      flex-shrink: 0;
+      border: 1px solid #d8d8d8;
+      background: #fafafa;
+      padding: 12px 14px;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #333;
+    }
+    .payment-card .title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #2a241e;
+    }
+    .payment-card p {
+      margin: 0 0 3px 0;
+    }
+    .invoice-commentaires {
+      margin-top: 22px;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #444;
+    }
+    .invoice-commentaires strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: #2a241e;
+    }
+    .invoice-commentaires p {
+      margin: 0;
+      white-space: pre-line;
+    }
+    .footer-mentions {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 8px;
+      color: #666;
+      line-height: 1.45;
+    }
+    .footer-mentions p {
+      margin: 0 0 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="top-row">
+      <div class="logo-panel">
+        {{#if company.logo_url}}
+        <img src="{{company.logo_url}}" alt="{{company.name}}" />
+        {{else}}
+        <div class="logo-fallback">{{company.name}}</div>
+        {{/if}}
+      </div>
+      <div class="top-date">
+        <div class="label">Invoice Date</div>
+        <div class="value">{{formatDateEn invoice.issueDate}}</div>
+        {{#if invoice.dueDate}}
+        <div class="label" style="margin-top: 10px;">Due Date</div>
+        <div class="value" style="font-size: 11px;">{{formatDateEn invoice.dueDate}}</div>
+        {{/if}}
+      </div>
+    </div>
+
+    <hr class="rule" />
+
+    <div class="parties">
+      <div class="party">
+        <div class="party-title">Supplier</div>
+        <div class="name">{{company.name}}</div>
+        {{#if company.address}}<div class="lines">{{company.address}}</div>{{/if}}
+        {{#if company.code_postal}}
+        <div class="lines">{{company.code_postal}}{{#if company.ville}} {{company.ville}}{{/if}}</div>
+        {{else}}
+        {{#if company.ville}}<div class="lines">{{company.ville}}</div>{{/if}}
+        {{/if}}
+        {{#if company.siret}}
+        <div class="reg">No. {{company.siret}}</div>
+        {{/if}}
+        {{#if company.vat_number}}
+        <div class="reg">VAT registration no.: {{company.vat_number}}</div>
+        {{/if}}
+      </div>
+      <div class="party">
+        <div class="party-title">Bill To</div>
+        <div class="name">{{customer.name}}</div>
+        {{#if customer.address}}
+        <div class="lines">{{customer.address}}</div>
+        {{/if}}
+        {{#if customer.siret}}
+        <div class="reg">No. {{customer.siret}}</div>
+        {{/if}}
+        {{#if customer.vat}}
+        <div class="reg">VAT registration no.: {{customer.vat}}</div>
+        {{/if}}
+      </div>
+    </div>
+
+    <div class="invoice-no-row">
+      <div class="invoice-no">Invoice No. : <span>{{invoice.number}}</span></div>
+    </div>
+
+    <table class="line-items">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="col-qty">Qty</th>
+          <th class="col-num">Unit Price</th>
+          <th class="col-num">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each lineItems}}
+        <tr>
+          <td><div class="description">{{this.description}}</div></td>
+          <td class="col-qty">{{this.quantity}}</td>
+          <td class="col-num">{{#if ../invoice.isGbp}}£{{formatNumberEn this.unit_price}}{{else}}{{#if ../invoice.isEur}}{{formatNumberEn this.unit_price}} EUR{{else}}{{formatNumberEn this.unit_price}} {{../invoice.currency}}{{/if}}{{/if}}</td>
+          <td class="col-num">{{#if ../invoice.isGbp}}£{{formatNumberEn this.amount}}{{else}}{{#if ../invoice.isEur}}{{formatNumberEn this.amount}} EUR{{else}}{{formatNumberEn this.amount}} {{../invoice.currency}}{{/if}}{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="footer-grid">
+      <div class="totals-area">
+        {{#if invoice.taxAmount}}
+        <div class="detail">
+          <span>Subtotal (excl. VAT)</span>
+          <span>{{#if invoice.isGbp}}£{{formatNumberEn invoice.subtotal}}{{else}}{{#if invoice.isEur}}{{formatNumberEn invoice.subtotal}} EUR{{else}}{{formatNumberEn invoice.subtotal}} {{invoice.currency}}{{/if}}{{/if}}</span>
+        </div>
+        <div class="detail">
+          <span>VAT ({{invoice.vatRate}}%)</span>
+          <span>{{#if invoice.isGbp}}£{{formatNumberEn invoice.taxAmount}}{{else}}{{#if invoice.isEur}}{{formatNumberEn invoice.taxAmount}} EUR{{else}}{{formatNumberEn invoice.taxAmount}} {{invoice.currency}}{{/if}}{{/if}}</span>
+        </div>
+        {{/if}}
+        <div class="total-line">
+          TOTAL<span class="amount">{{#if invoice.isGbp}}£{{formatNumberEn invoice.total}}{{else}}{{#if invoice.isEur}}{{formatNumberEn invoice.total}} EUR{{else}}{{formatNumberEn invoice.total}} {{invoice.currency}}{{/if}}{{/if}}</span>
+        </div>
+      </div>
+      {{#if payment}}
+      <div class="payment-card">
+        {{#if payment.cardPaymentEnabled}}
+        <div class="title">Payment</div>
+        <p>{{payment.cardPaymentMention}}</p>
+        {{else}}
+        <div class="title">Payment by Bank Transfer</div>
+        {{#if payment.iban}}<p>IBAN : {{payment.iban}}</p>{{/if}}
+        {{#if payment.bic}}<p>BIC : {{payment.bic}}</p>{{/if}}
+        {{#if payment.installmentsEnabled}}<p>{{payment.installmentsMention}}</p>{{/if}}
+        {{/if}}
+      </div>
+      {{/if}}
+    </div>
+
+    {{#if invoice.commentaires}}
+    <div class="invoice-commentaires">
+      <strong>Notes</strong>
+      <p>{{invoice.commentaires}}</p>
+    </div>
+    {{/if}}
+
+    {{#if countryRules.requiredMentions}}
+    <div class="footer-mentions">
+      {{#each countryRules.requiredMentions}}
+      <p>{{this}}</p>
+      {{/each}}
+    </div>
+    {{/if}}
+  </div>
+</body>
+</html>

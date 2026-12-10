@@ -234,6 +234,7 @@ export async function createManualInvoice(
     paymentInInstallments,
     iban: ibanRow?.iban as string | undefined,
     bic: ibanRow?.bic as string | undefined,
+    countryCode,
   });
 
   const nameNorm = customerName.trim().toLowerCase();
@@ -316,6 +317,7 @@ export async function createManualInvoice(
         currency,
         vatRate: invoiceVatRate,
         isEur: currency === "EUR",
+        isGbp: currency === "GBP",
         commentaires: commentaires ?? "",
       },
       lineItems,

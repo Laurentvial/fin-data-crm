@@ -25,6 +25,7 @@ import { getCachedSession } from "@/lib/auth/session-cache";
 import { canMutate, type AppRole } from "@/lib/auth/permissions";
 import type { AccountStatus, AccountType, Bank, Fournisseur, InvoiceTemplate, Source } from "@/lib/types";
 import { CatalogTransferSection } from "@/components/CatalogTransferSection";
+import { INVOICE_TEMPLATE_COUNTRY_OPTIONS } from "@/lib/invoicing/country-rules";
 
 type User = { id: string; email: string; name: string; role?: string; telegram_id?: number; telegram_username?: string };
 
@@ -3766,12 +3767,11 @@ function TemplatesSection({ canManage = true }: { canManage?: boolean }) {
                   onBlur={() => suppressNextModalBackdropClose()}
                   className="block w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm"
                 >
-                  <option value="FR">France</option>
-                  <option value="BE">Belgique</option>
-                  <option value="CO">Colombie</option>
-                  <option value="CH">Suisse</option>
-                  <option value="PT">Portugal</option>
-                  <option value="ES">Espagne</option>
+                  {INVOICE_TEMPLATE_COUNTRY_OPTIONS.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -3850,12 +3850,11 @@ function TemplatesSection({ canManage = true }: { canManage?: boolean }) {
                   onBlur={() => suppressNextModalBackdropClose()}
                   className="block w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm"
                 >
-                  <option value="FR">France</option>
-                  <option value="BE">Belgique</option>
-                  <option value="CO">Colombie</option>
-                  <option value="CH">Suisse</option>
-                  <option value="PT">Portugal</option>
-                  <option value="ES">Espagne</option>
+                  {INVOICE_TEMPLATE_COUNTRY_OPTIONS.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>

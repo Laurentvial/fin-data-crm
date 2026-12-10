@@ -426,6 +426,7 @@ export async function regenerateInvoice(
     paymentInInstallments,
     iban: ibanRow?.iban as string | undefined,
     bic: ibanRow?.bic as string | undefined,
+    countryCode,
   });
 
   const templateData = {
@@ -456,6 +457,7 @@ export async function regenerateInvoice(
       currency,
       vatRate: invoiceVatRate,
       isEur: currency === "EUR",
+      isGbp: currency === "GBP",
       commentaires: commentaires ?? "",
     },
     lineItems: lineItemsToUse,
